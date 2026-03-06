@@ -1,0 +1,5 @@
+soil_id,nitrogen,phosphorus,potassium,ph_level
+SOIL_001,25,20,180,6.5
+SOIL_002,12,18,160,6.2
+SOIL_003,50,40,220,6.8
+SOIL_004,15,10,100,5.5

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriPulse Soil Intelligence</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>AgriPulse 🌱</h2>
+        </div>
+        <nav class="nav-links">
+          <a href="#" class="active"><span class="icon">📊</span> Dashboard</a>
+          <a href="#"><span class="icon">🧪</span> Soil Analysis</a>
+          <a href="#"><span class="icon">🌾</span> Crop Database</a>
+          <a href="#"><span class="icon">⚙️</span> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+          <p>AgriPulse v1.0</p>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <header class="top-bar">
+          <div class="breadcrumbs">
+            <span>Home</span> / <span class="current">Soil Analysis</span>
+          </div>
+          <div class="user-profile">
+            <span>Farmer John</span>
+            <div class="avatar">FJ</div>
+          </div>
+        </header>
+
+        <div class="dashboard-content">
+          <!-- Hero / Welcome Widget -->
+          <section class="welcome-card">
+            <h1>Welcome back, Farmer!</h1>
+            <p>Upload your soil data to get AI-powered planting insights.</p>
+          </section>
+
+          <!-- Quick Stats Row (Mock Data) -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon green">🌿</div>
+              <div class="stat-info">
+                <h3>Total Scans</h3>
+                <p>24</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon yellow">⚠️</div>
+              <div class="stat-info">
+                <h3>Attention Needed</h3>
+                <p>3 Fields</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue">💧</div>
+              <div class="stat-info">
+                <h3>Soil Moisture</h3>
+                <p>Optimal</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Action: Upload & Analysis -->
+          <section class="card analysis-card">
+            <div class="card-header">
+              <h2>New Soil Analysis</h2>
+              <button onclick="downloadSample()" class="text-btn">Download Sample CSV</button>
+            </div>
+            
+            <div class="analysis-form-row">
+              <div class="form-group">
+                <label for="targetCrop">Target Crop</label>
+                <select id="targetCrop">
+                  <option value="AUTO" selected>Auto (Best Match)</option>
+                  <option value="TOMATO">Tomato</option>
+                  <option value="WHEAT">Wheat</option>
+                  <option value="RICE">Rice</option>
+                  <option value="MAIZE">Maize</option>
+                </select>
+              </div>
+              
+              <div class="file-input-wrapper">
+                 <div class="file-drop-area" id="dropArea">
+                    <span class="file-msg">Drag & Drop Soil Data CSV</span>
+                    <span class="file-sub">or click to browse</span>
+                    <input type="file" id="csvFile" accept=".csv" />
+                 </div>
+              </div>
+              
+              <div class="file-status">
+                 <p id="fileName"></p>
+              </div>
+              
+              <button id="analyzeBtn" class="primary-btn">Run Analysis</button>
+            </div>
+             <p id="error" class="error" role="alert"></p>
+          </section>
+          
+          <!-- Batch Summary Table -->
+          <section id="batchSummary" class="card" style="display: none;">
+            <h2>Recent Analysis Results</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Soil ID</th>
+                            <th>Recommended Crop</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody">
+                        <!-- Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+          </section>
+
+          <!-- Technical Schema (Collapsed) -->
+          <section class="card collapsed-section">
+            <details>
+                <summary>
+                    <span>Technical JSON Schema</span>
+                    <span class="toggle-icon">+</span>
+                </summary>
+                <div class="schema-content">
+                    <pre id="schemaOutput" class="code-block"></pre>
+                </div>
+            </details>
+          </section>
+
+          <!-- Detailed Reports Area -->
+          <section>
+            <div id="results" class="results-grid"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Results Pop-out Modal -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Analysis Results</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="modal-results" class="results-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget (Preserved) -->
+    <div id="chat-widget" style="position: fixed; bottom: 20px; right: 20px; width: 320px; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 1000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ddd;">
+      <div style="background: #2e7d32; color: white; padding: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+        <span>AgriPulse AI Assistant 🌱</span>
+        <button onclick="toggleChat()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2em;">−</button>
+      </div>
+      <div id="chat-history" style="height: 300px; padding: 12px; overflow-y: auto; background: #f9f9f9;">
+        <div style="background: #e8f5e9; padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; max-width: 85%;">
+          Hello! I'm your soil expert. Ask me anything about fertilizers or crops!
+        </div>
+      </div>
+      <div style="padding: 10px; border-top: 1px solid #ddd; display: flex; background: white;">
+        <input type="text" id="chat-input" placeholder="Ask a question..." style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 8px;">
+        <button onclick="sendMessage()" style="background: #2e7d32; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">Send</button>
+      </div>
+    </div>
+    <button id="chat-toggle-btn" onclick="toggleChat()" style="
+      position: fixed; 
+      bottom: 25px; 
+      right: 25px; 
+      width: 70px; 
+      height: 70px; 
+      border-radius: 50%; 
+      background: white url('file:///C:/Users/kushi/AppData/Roaming/Code/User/globalStorage/github.copilot-chat/copilot-cli-images/1772779446187-popwsbv4.png') no-repeat center center;
+      background-size: 50px;
+      border: none; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+      cursor: pointer; 
+      display: none; 
+      transition: transform 0.2s;
+      z-index: 1000;
+    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"></button>
+    <script src="app.js" defer></script>
+  </body>
+</html>
